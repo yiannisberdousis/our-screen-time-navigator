@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Screen Time � Teacher Navigator</title>
+<style>
+:root{font-family:"Segoe UI",system-ui,sans-serif;color:#251a36;background:#f8f6fb;--ink:#251a36;--primary:#613d8a;--line:#dfd4e9;--muted:#635672}
+*{box-sizing:border-box}body{margin:0}a{color:#593580}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #a85415;outline-offset:4px}
+header{background:#fff;border-bottom:1px solid var(--line)}header>div,main,footer{max-width:1120px;margin:auto;padding:20px 26px}
+header>div{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-weight:800;color:var(--ink);text-decoration:none}.brand span{display:block;color:var(--muted);font-size:.84rem;font-weight:500}
+nav,.actions,.tags{display:flex;flex-wrap:wrap;gap:10px;align-items:center}nav a,.actions a,button{font:inherit;font-weight:650;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:white;text-decoration:none;cursor:pointer;color:var(--primary)}
+nav a[aria-current],.actions .primary,button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}main{min-height:70vh;padding-top:36px;padding-bottom:48px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2.2rem,6vw,4.6rem);letter-spacing:-.065em;line-height:1;margin-bottom:18px}h2{letter-spacing:-.025em}p,li{line-height:1.55}.lead{font-size:1.17rem;max-width:60ch}.muted{color:var(--muted)}
+.hero{background:#efe6f6;border-radius:22px;padding:clamp(22px,5vw,54px);display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:center}.signal{margin:0;padding:20px 26px 20px 50px;border-radius:16px;background:#fff}.signal li{padding:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.card,fieldset,.note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}.card{display:flex;flex-direction:column}.card .actions{margin-top:auto}.spaced{margin-top:28px}.tag{background:#f1e9f7;border-radius:6px;padding:5px 9px;font-size:.88rem;font-weight:650}.note{border-left:4px solid #b66726;background:#fff9ee}.crumb{margin-bottom:18px}.detail{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
+fieldset{margin:0 0 15px}legend{font-weight:750;padding:0 5px}fieldset label{display:block;padding:6px 0}input{accent-color:var(--primary)}ul,ol{padding-left:24px}.file-list li{margin-bottom:10px}footer{border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}@media(max-width:670px){.hero,.detail{grid-template-columns:1fr}main{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><div><a class="brand" href="#home">Our Screen Time<span>GenSTEAMers � Teacher Navigator</span></a><nav aria-label="Main navigation"><a href="#prepare">Prepare</a><a href="#pathways">Pathways</a><a href="#resources">Resources</a></nav></div></header>
+<main id="view"></main>
+<footer>GenSTEAMers � Our Screen Time � Based on the Teacher Guide (WP3), V2</footer>
+<script>
+const guide = ["Teacher Guide V2 (PDF)", "V2_Our_Screen_Time_Teacher_Guide_Updated.pdf"];
+const resources = {
+ warm:["Warm-up cards and dot plot","Warm-up resources.pdf"],
+ r0:["Resource 0 � Fictional screen-time dataset","Resource 0.pdf"],
+ r1:["Resource 1 � Collecting screen-time data","Resource 1.pdf"],
+ r2:["Resource 2 � Choosing a graph","Resource 2.pdf"],
+ r3:["Resource 3 � Observations and hypotheses","Resource 3.pdf"],
+ r4a:["Resource 4a � GenAI worked example","Resource 4a.pdf"],
+ r4b:["Resource 4b � AI evaluation log","Resource 4b.pdf"],
+ r5a:["Resource 5a � Shared spreadsheet setup","Resource 5a.pdf"],
+ r5b:["Resource 5b � Data analysis sheet","Resource 5b.pdf"],
+ r6:["Resource 6 � What-if analysis","Resource 6.pdf"],
+ r7:["Resource 7 � Reflection sheet","Resource 7.pdf"],
+ r8:["Resource 8 � Final report template","Resource 8.pdf"]
+};
+const stages = {
+ core1:["CORE 1","Exploring Screen Time Data","60 min","No GenAI","Initial observations, at least two testable hypotheses and one visual or structured representation.",["Sort fictional screen-time cards, split them by day type and build a dot plot.","Inspect the dataset independently, then compare observations and cite supporting values.","Write at least two hypotheses that the available data can test.","Sketch two representations and justify the graph or table you choose."],["warm","r0","r1","r2","r3"]],
+ core2:["CORE 2","Introducing GenAI for Hypothesis Expansion & Refinement","60 min","GenAI challenges hypotheses","Revised hypotheses and reasons for accepting, modifying or rejecting AI suggestions.",["Bring the original hypotheses from CORE 1.","Model the worked example. Ask for alternative hypotheses, missing variables or possible bias using variable names.","Check which suggestions are testable with the available data. Revise the hypotheses and record the reasons."],["r3","r4a","r4b"]],
+ core3:["CORE 3","Data Analysis & Testing Hypotheses","60?75 min","GenAI after independent analysis","Spreadsheet results, a justified graph and an evidence-based verdict with limitations.",["Choose a testable hypothesis and set up a group analysis sheet.","Calculate and graph independently. Record the results and sample sizes before consulting GenAI.","Check alternative interpretations against the numbers. Give a supported, inconclusive or unsupported verdict and explain its limits."],["r2","r5a","r5b","r4a"]],
+ opta:["OPT A","Testing Alternative Interpretations","50 min","GenAI may suggest scenarios","A comparison of the original result and a justified what-if analysis.",["Start with a tested hypothesis and its original result.","Choose a feasible alternative filter or grouping and explain why it is fair.","Rerun the analysis, record the usable sample sizes and explain whether the conclusion changes."],["r6"]],
+ optb:["OPT B","Reflecting on Assumptions, AI and Evidence","30 min","No GenAI","An individual reflection and a class synthesis on how the evidence affected their thinking.",["Write independently about the original assumptions, evidence and role of GenAI.","Compare reflections in pairs or groups.","Discuss what changed and why. Build a thinking timeline if useful."],["r7"]],
+ part1:["Part 1","Exploring Screen Time Data","60 min","No GenAI","Initial observations, graphs or tables, and original testable hypotheses.",["Run the paper-card sort and sticky-note plot.","Inspect the dataset, justify a representation and write testable hypotheses.","Keep the original hypotheses for Part 2."],["warm","r0","r1","r2","r3"]],
+ part2:["Part 2","Analysing Patterns in Data","60 min","GenAI challenges and checks reasoning","Independent calculations and a chart, with a record of which AI suggestions stand up to the evidence.",["Briefly challenge the original hypotheses using Resource 4.","Calculate the statistics and create a suitable chart. Record the results independently.","Use GenAI to suggest alternative interpretations. Check each against the actual numbers and document the verdict."],["r4a","r4b","r5a","r5b","r2"]],
+ part3:["Part 3","Drawing Evidence-Based Conclusions","50 min","GenAI may suggest scenarios","An evidence-based conclusion tested against an alternative scenario, with limitations.",["Select a feasible alternative scenario, such as comparing weekday and weekend observations.","Rerun the analysis. Record the original and alternative results with usable sample sizes.","Explain what changed and what the evidence can support."],["r6","r5b"]],
+ part4:["Part 4","Questioning Assumptions & Reflecting","50 min","No GenAI","Individual reflection and a shared timeline of how the class reached its conclusions.",["Use the reflection sheet to revisit assumptions, evidence and GenAI influence.","Compare perspectives in pairs and build a whole-class thinking timeline."],["r7"]],
+ part5:["Part 5","Communicating Insights","45 min","Optional GenAI wording support","A report, presentation or visual summary with a labelled graph, numerical evidence and limitations.",["Use the final report template to explain the dataset, method and findings.","Include a labelled graph, numerical evidence, a conclusion and a limitation. Describe how GenAI influenced the work, if used.","Review any AI wording suggestions against the figures and the original conclusion."],["r8"]]
+};
+const paths = {
+ modular:{title:"Modular Pathway",time:"180?195 min",fit:"Three CORE stages for a tighter timetable, with optional extensions for further analysis or reflection.",core:["core1","core2","core3"],optional:["opta","optb"]},
+ full:{title:"Full Pathway",time:"265 min � 5?6 sessions",fit:"Five sequential Parts for a dedicated STEM or data literacy unit, ending with a student report or presentation.",core:["part1","part2","part3","part4","part5"],optional:[]}
+};
+const view = document.querySelector("#view");
+const routeLink = (route,label,primary=false) => '<a class="'+(primary?"primary":"")+'" href="#'+route+'">'+label+'</a>';
+const fileLink = ([title,id]) => '<a href="resources/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">'+title+'</a>';
+const fileList = keys => '<ul class="file-list">'+keys.map(key=>'<li>'+fileLink(resources[key])+'</li>').join("")+'</ul>';
+const teacherGuide = () => '<div class="actions">'+fileLink(guide)+'</div>';
+const badge = value => '<span class="tag">'+value+'</span>';
+function home(){
+ return '<section class="hero"><div><h1>Our Screen Time</h1><p class="lead">Investigate screen habits with data. Help learners build and test hypotheses, then evaluate what GenAI adds to their reasoning.</p><p class="tags">'+badge("Ages 12?16")+badge("STEM data literacy")+'</p><div class="actions">'+routeLink("chooser","Find your pathway",true)+routeLink("pathways","Compare pathways")+'</div></div><ol class="signal"><li>Explore the data</li><li>Write your own hypotheses</li><li>Challenge and test ideas</li><li>Communicate what the evidence supports</li></ol></section>';
+}
+function prepare(){
+ return '<h1>Prepare your classroom</h1><div class="grid"><section class="card"><h2>Choose a dataset</h2><p>Use the fictional sample for an immediate start. For voluntary self-report, allow a separate seven-day collection period and offer an equivalent fictional dataset.</p>'+fileList(["r0","r1","warm"])+'</section><section class="card"><h2>Set up the spreadsheet</h2><p>Agree on decimal hours and a common reporting period. Keep missing values blank. Preserve raw data and give each group a separate tab or workbook for analysis.</p>'+fileList(["r5a","r2"])+'</section><section class="card"><h2>Arrange GenAI access</h2><p>Use a school-approved tool where permitted. Otherwise prepare a teacher demonstration or printed responses. Use anonymised or fictional data and keep screenshots and identifiers out of prompts.</p>'+fileList(["r4a","r4b"])+'</section></div><p class="note spaced">Record original hypotheses before GenAI offers alternatives. Record independent calculations before asking GenAI to review interpretations.</p>'+teacherGuide();
+}
+function compare(){
+ return '<h1>Choose a pathway</h1><div class="grid">'+Object.entries(paths).map(([key,p])=>'<section class="card"><h2>'+p.title+'</h2><p>'+badge(p.time)+'</p><p>'+p.fit+'</p><div class="actions">'+routeLink(key,"Explore "+p.title,true)+'</div></section>').join("")+'</div><div class="actions spaced">'+routeLink("chooser","Help me choose")+'</div>';
+}
+function chooser(){
+ return '<h1>Find your pathway</h1><form id="fit"><fieldset><legend>How much teaching time do you have?</legend><label><input required type="radio" name="time" value="short"> About 180?195 minutes</label><label><input type="radio" name="time" value="long"> About 265 minutes</label><label><input type="radio" name="time" value="less"> Less than 180 minutes</label></fieldset><fieldset><legend>What should the class produce?</legend><label><input required type="radio" name="output" value="analysis"> A tested hypothesis, graph and conclusion</label><label><input type="radio" name="output" value="report"> A final report, presentation or visual summary</label></fieldset><button type="submit" class="primary">Show my recommendation</button></form><section id="result" aria-live="polite" class="spaced"></section>';
+}
+function stageCard(path,key){
+ const [label,title,time,ai,output]=stages[key];
+ return '<article class="card"><p class="tags">'+badge(label)+badge(time)+'</p><h3>'+title+'</h3><p>'+output+'</p><p class="muted">'+ai+'</p><div class="actions">'+routeLink(path+"/"+key,"Explore "+label)+'</div></article>';
+}
+function map(path){
+ const p=paths[path];
+ return '<p class="crumb"><a href="#pathways">Pathways</a></p><h1>'+p.title+'</h1><p class="lead">'+p.fit+'</p><p>'+badge(p.time)+'</p><div class="actions">'+routeLink("chooser","Re-check my fit")+fileLink(guide)+'</div><h2 class="spaced">Teaching sequence</h2><div class="grid">'+p.core.map(key=>stageCard(path,key)).join("")+'</div>'+(p.optional.length?'<h2 class="spaced">Optional extensions</h2><div class="grid">'+p.optional.map(key=>stageCard(path,key)).join("")+'</div><p class="note spaced">For an optional communication task, use '+fileLink(resources.r8)+'.</p>':'');
+}
+function detail(path,key){
+ const p=paths[path], [label,title,time,ai,output,steps,files]=stages[key];
+ const sequence=[...p.core,...p.optional], position=sequence.indexOf(key), next=sequence[position+1];
+ const nextAction=p.optional.includes(next)?"Explore optional "+stages[next][0] : next?"Next � "+stages[next][0]:"";
+ return '<p class="crumb"><a href="#'+path+'">'+p.title+'</a></p><p class="tags">'+badge(label)+badge(time)+badge(ai)+'</p><h1>'+title+'</h1><div class="detail"><div><section class="card"><h2>What students do</h2><ol>'+steps.map(step=>'<li>'+step+'</li>').join("")+'</ol></section><section class="note spaced"><h2>Expected output</h2><p>'+output+'</p></section></div><section class="card"><h2>Materials</h2>'+fileList(files)+'</section></div><div class="actions spaced">'+routeLink(path,"Back to pathway")+(next?routeLink(path+"/"+next,nextAction,true):"")+'</div>';
+}
+function render(){
+ const [route,sub]=location.hash.slice(1).split("/");
+ const path=Object.hasOwn(paths,route)?route:null;
+ const screens={home,prepare,pathways:compare,chooser,resources:()=>'<h1>Resources</h1>'+teacherGuide()+'<div class="card spaced">'+fileList(Object.keys(resources))+'</div>'};
+ view.innerHTML=path ? (sub&&[...paths[path].core,...paths[path].optional].includes(sub)?detail(path,sub):map(path)) : (Object.hasOwn(screens,route)?screens[route]:home)();
+ for(const link of document.querySelectorAll("nav a")){
+  if(link.hash==="#"+(path||route==="chooser"?"pathways":route))link.setAttribute("aria-current","page");
+  else link.removeAttribute("aria-current");
+ }
+ const form=document.querySelector("#fit");
+ if(form)form.addEventListener("submit",event=>{
+  event.preventDefault();
+  const answers=new FormData(form), time=answers.get("time"), report=answers.get("output")==="report";
+  const recommended=time==="long"&&report?"full":"modular";
+  let reason=recommended==="full"?"You have time for the complete sequence and the final report or presentation.":"The three CORE stages cover exploration, hypothesis refinement and evidence-based analysis.";
+  if(time==="less")reason="Your time is shorter than the guide?s estimate for the Modular Pathway. Start with CORE 1 and schedule the remaining CORE stages for later.";
+  else if(report&&recommended==="modular")reason+=" Adapt the optional communication task using "+fileLink(resources.r8)+".";
+  document.querySelector("#result").innerHTML='<div class="note"><h2>'+paths[recommended].title+'</h2><p>'+reason+'</p><div class="actions">'+routeLink(recommended,"Open pathway",true)+routeLink("pathways","Compare both pathways")+'</div></div>';
+ });
+}
+window.addEventListener("hashchange",()=>{
+ render();
+ window.scrollTo(0,0);
+ const heading=view.querySelector("h1");
+ if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+});
+render();
+</script>
+</body>
+</html>
